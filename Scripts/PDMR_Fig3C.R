@@ -2,7 +2,7 @@ library(dplyr)
 library(Rtsne)
 library(ggplot2)
 
-source('self_defined_functions.R')
+source('./sup_code/self_defined_functions.R')
 
 
 
@@ -47,6 +47,16 @@ get_ind1=function(oncotree_code){
 #nrow(meta_in_pub)
 
 ind_COADREAD=get_ind1('COADREAD'); ind_HNSC=get_ind1('HNSC'); ind_NSCLC=get_ind1('NSCLC'); ind_BLCA=get_ind1('BLCA'); ind_PAAD=get_ind1('PAAD'); ind_MEL=get_ind1('MEL'); ind_SARCOMA=get_ind1('SARCOMA')
+ind_Other=get_ind1('Other')
+
+
+#more vivid palette used for the points (85% alpha = "D9")
+palette_=c(COADREAD='#E8412A',HNSC='#00A887',NSCLC='#2B4EA2',BLCA='#FFA173',PAAD='#B5006B',MEL='#8F9EE8',SARCOMA='#96703F',Other='#D8C3A5')
+
+#canonical palette used elsewhere in the paper
+#palette_=c(COADREAD='#e64b35',HNSC='#0aa087',NSCLC='#3d5488',BLCA='#f49b7f',PAAD='#8e0153',MEL='#8391b4',SARCOMA='#7d6046',Other='#b09c85')
+
+palette_=paste0(palette_,'D9'); names(palette_)=c('COADREAD','HNSC','NSCLC','BLCA','PAAD','MEL','SARCOMA','Other')
 
 #xmin, xmax, ymin, ymax
 xmin=min(X[,xlab]); xmax=max(X[,xlab]); ymin=min(X[,ylab]); ymax=max(X[,ylab])
@@ -56,14 +66,14 @@ xmin=min(X[,xlab]); xmax=max(X[,xlab]); ymin=min(X[,ylab]); ymax=max(X[,ylab])
 #create figure legend for fig 3D
 
 pdf('fig_3C_legend.pdf')
+legend_levels=c("COADREAD", "HNSC", "NSCLC", "BLCA", "MEL", "PAAD", "SARCOMA", "Other")
 data <- data.frame(
-  Category = factor(c("COADREAD", "HNSC", "NSCLC", "BLCA", "PAAD", "MEL", "SARCOMA"),
-                    levels = c("COADREAD", "HNSC", "NSCLC", "BLCA", "PAAD", "MEL", "SARCOMA")),
-  Value = c(1, 1, 1, 1, 1, 1, 1)
+  Category = factor(legend_levels, levels = legend_levels),
+  Value = rep(1, length(legend_levels))
 )
 
 
-colors <- c("COADREAD" = "#e64b35", "HNSC" = "#0aa087", "NSCLC" = "#3d5488", "BLCA" = "#f49b7f", "PAAD" = "#8e0153", "MEL" = "#8391b4", "SARCOMA" = "#7d6046")
+colors <- palette_[legend_levels]
 
 ggplot(data, aes(x = Category, y = Value, fill = Category)) +
   geom_bar(stat = "identity") +
@@ -81,17 +91,17 @@ ylab_=paste0('PC2 (',explained_variance_percentage[2],'%)')
 
 cex=1
 par(mfrow=c(1,1),mar=c(4,4,4,4),mgp=c(1, 0.5, 0))
-plot(X[,xlab][ind_COADREAD],X[,ylab][ind_COADREAD], col = "#00000099", bg='#D5554099', pch = 21,cex=cex,cex.lab=2,main='',
+plot(X[,xlab][ind_Other],X[,ylab][ind_Other], col = palette_['Other'], pch = 16,cex=cex,cex.lab=2,main='',
      xlab=xlab_,
      ylab=ylab_,
      xlim=c(xmin,xmax),ylim=c(ymin,ymax),
-     xaxt='n',yaxt='n') 
+     xaxt='n',yaxt='n')
 
-cancer_type_cols=c('#539E8799','#3E538399','#E79F8399','#821A5199','#8691B199','#79614A99')
-inds=list(ind_HNSC,ind_NSCLC,ind_BLCA,ind_PAAD,ind_MEL,ind_SARCOMA)
+cancer_type_cols=palette_[c('COADREAD','HNSC','NSCLC','BLCA','PAAD','MEL','SARCOMA')]
+inds=list(ind_COADREAD,ind_HNSC,ind_NSCLC,ind_BLCA,ind_PAAD,ind_MEL,ind_SARCOMA)
 
 for(i in 1:length(cancer_type_cols)){
-  points(X[,xlab][inds[[i]]],X[,ylab][inds[[i]]], col = "#00000099", bg=cancer_type_cols[i], pch = 21, cex = cex)
+  points(X[,xlab][inds[[i]]],X[,ylab][inds[[i]]], col = cancer_type_cols[i], pch = 16, cex = cex)
 }
 
 #find an COAD example to highlight the drift from originator to all passages
@@ -118,11 +128,11 @@ ind_PDC=get_ind2('PDC'); ind_PDO=get_ind2('PDOrg')
 
 plot_passage_pca=function(ind_Px,main,...){
   cex.axis=1.5
-  plot(X[,xlab][intersect(ind_COADREAD,ind_Px)],X[,ylab][intersect(ind_COADREAD,ind_Px)], col = "#00000099", bg='#D5554099', pch = 21, cex.axis = cex.axis,main=main,cex.main=1.5,xlab='',ylab='',
+  plot(X[,xlab][intersect(ind_Other,ind_Px)],X[,ylab][intersect(ind_Other,ind_Px)], col = palette_['Other'], pch = 16, cex.axis = cex.axis,main=main,cex.main=1.5,xlab='',ylab='',
        xlim=c(xmin,xmax),ylim=c(ymin,ymax),...)
-  
+
   for(i in 1:length(cancer_type_cols)){
-    points(X[,xlab][intersect(inds[[i]],ind_Px)],X[,ylab][intersect(inds[[i]],ind_Px)], col = "#00000099", bg=cancer_type_cols[i], pch = 21, cex = 1)
+    points(X[,xlab][intersect(inds[[i]],ind_Px)],X[,ylab][intersect(inds[[i]],ind_Px)], col = cancer_type_cols[i], pch = 16, cex = 1)
   }
 }
 
