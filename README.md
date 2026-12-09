@@ -8,7 +8,7 @@ These authors contributed equally to this work
 
 Email: dasbiswa@mail.nih.gov
 
-*Nature Cancer* (2025) [link]
+*Nature Cancer* (2025) https://pubmed.ncbi.nlm.nih.gov/43139886/
 
 ## DESCRIPTION
 This Github repository contains scripts, figures and configurations to process next‑generation sequencing (NGS) data for the PDMR Landscape project.
